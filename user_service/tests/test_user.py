@@ -41,7 +41,7 @@ def test_root():
     response = client.get("/")
     assert response.status_code == 200# 期望HTTP 200成功
     data = response.json()
-    assert data["service"] == "User Service"# 期望服务名正确
+    assert data["service"] == "用户服务"# 期望服务名正确
 
 
 def test_health():
@@ -104,7 +104,7 @@ def test_user_not_found():
     """测试用户不存在的情况"""
     response = client.get("/users/non-existent-id")
     assert response.status_code == 404
-    assert response.json()["detail"] == "User not found"
+    assert response.json()["detail"] == "用户不存在"
 
 
 def test_create_duplicate_user():
