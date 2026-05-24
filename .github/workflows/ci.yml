@@ -1,0 +1,167 @@
+name: 质量门禁CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-user-service:
+    runs-on: ubuntu-latest
+
+    # 添加 PostgreSQL 服务
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: ecommerce
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: 设置Python环境
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: 安装依赖
+        run: |
+          cd user_service
+          pip install -r requirements.txt
+          pip install psycopg2-binary
+
+      - name: 等待PostgreSQL就绪
+        run: |
+          until pg_isready -h localhost -p 5432 -U user; do
+            echo "正在等待PostgreSQL..."
+            sleep 2
+          done
+
+      - name: 运行测试（含覆盖率）
+        run: |
+          cd user_service
+          # 设置测试数据库环境变量
+          export DATABASE_URL=postgresql://user:password@localhost:5432/ecommerce
+          pytest tests/ -v --cov=./ --cov-report=xml
+
+      - name: 上传覆盖率报告
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./user_service/coverage.xml
+          flags: user_service
+
+  test-product-service:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: ecommerce
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: 设置Python环境
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: 安装依赖
+        run: |
+          cd product_service
+          pip install -r requirements.txt
+          pip install psycopg2-binary
+          pip install pytest pytest-cov
+
+      - name: 等待PostgreSQL就绪
+        run: |
+          until pg_isready -h localhost -p 5432 -U user; do
+            echo "正在等待PostgreSQL..."
+            sleep 2
+          done
+
+      - name: 运行测试（含覆盖率）
+        run: |
+          cd product_service
+          export DATABASE_URL=postgresql://user:password@localhost:5432/ecommerce
+          pytest tests/ -v --cov=./ --cov-report=xml
+
+      - name: 上传覆盖率报告
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./product_service/coverage.xml
+          flags: product_service
+
+  test-order-service:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: ecommerce
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: 设置Python环境
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: 安装依赖
+        run: |
+          cd order_service
+          pip install -r requirements.txt
+          pip install psycopg2-binary
+          pip install pytest pytest-cov
+
+      - name: 等待PostgreSQL就绪
+        run: |
+          until pg_isready -h localhost -p 5432 -U user; do
+            echo "正在等待PostgreSQL..."
+            sleep 2
+          done
+
+      - name: 运行测试（含覆盖率）
+        run: |
+          cd order_service
+          export DATABASE_URL=postgresql://user:password@localhost:5432/ecommerce
+          pytest tests/ -v --cov=./ --cov-report=xml
+
+      - name: 上传覆盖率报告
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./order_service/coverage.xml
+          flags: order_service
+
+
