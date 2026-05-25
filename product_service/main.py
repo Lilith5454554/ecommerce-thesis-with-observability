@@ -260,11 +260,11 @@ async def health(db: Session = Depends(get_db)):
 @app.post("/products", response_model=ProductResponse, status_code=201)
 async def create_product(product: ProductCreate, db: Session = Depends(get_db)):
     #添加数据验证
-    if product.price < 0:
-        raise HTTPException(status_code=422, detail="价格不能为负数")
+#    if product.price < 0:
+#        raise HTTPException(status_code=422, detail="价格不能为负数")
 
-    if product.stock < 0:
-        raise HTTPException(status_code=422, detail="库存不能为负数")
+#    if product.stock < 0:
+#        raise HTTPException(status_code=422, detail="库存不能为负数")
     product_id = str(uuid.uuid4())
 
     db_product = Product(
