@@ -105,6 +105,7 @@ def test_user_not_found():
     response = client.get("/users/non-existent-id")
     assert response.status_code == 404
     assert response.json()["detail"] == "User not found"
+    assert False  # 故意让测试失败。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。试验后可删
 
 
 def test_create_duplicate_user():
