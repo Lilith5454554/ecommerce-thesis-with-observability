@@ -52,13 +52,11 @@ jobs:
           cd user_service
           # 设置测试数据库环境变量
           export DATABASE_URL=postgresql://user:password@localhost:5432/ecommerce
-          pytest tests/ -v --cov=./ --cov-report=xml
+          pytest tests/ -v --cov=./ --cov-report=xml --cov-fail-under=80
 
-      - name: 上传覆盖率报告
-        uses: codecov/codecov-action@v3
-        with:
-          files: ./user_service/coverage.xml
-          flags: user_service
+      - name: 检查覆盖率报告
+        run: |
+          echo "覆盖率报告已生成，门禁阈值：80%"
 
   test-product-service:
     runs-on: ubuntu-latest
@@ -104,13 +102,11 @@ jobs:
         run: |
           cd product_service
           export DATABASE_URL=postgresql://user:password@localhost:5432/ecommerce
-          pytest tests/ -v --cov=./ --cov-report=xml
+          pytest tests/ -v --cov=./ --cov-report=xml --cov-fail-under=80
 
-      - name: 上传覆盖率报告
-        uses: codecov/codecov-action@v3
-        with:
-          files: ./product_service/coverage.xml
-          flags: product_service
+      - name: 检查覆盖率报告
+        run: |
+          echo "覆盖率报告已生成，门禁阈值：80%"
 
   test-order-service:
     runs-on: ubuntu-latest
@@ -156,12 +152,10 @@ jobs:
         run: |
           cd order_service
           export DATABASE_URL=postgresql://user:password@localhost:5432/ecommerce
-          pytest tests/ -v --cov=./ --cov-report=xml
+          pytest tests/ -v --cov=./ --cov-report=xml --cov-fail-under=80
 
-      - name: 上传覆盖率报告
-        uses: codecov/codecov-action@v3
-        with:
-          files: ./order_service/coverage.xml
-          flags: order_service
+      - name: 检查覆盖率报告
+        run: |
+          echo "覆盖率报告已生成，门禁阈值：80%"
 
 
