@@ -279,6 +279,9 @@ async def create_product(product: ProductCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(db_product)
 
+    # 【注入缺陷】返回字符串而非JSON对象
+    return "success"  # 错误格式
+''' 正确格式   
     return {
         "id": db_product.id,
         "name": db_product.name,
@@ -288,7 +291,7 @@ async def create_product(product: ProductCreate, db: Session = Depends(get_db)):
         "category": db_product.category,
         "created_at": db_product.created_at
     }
-
+'''
 
 @app.get("/products", response_model=List[ProductResponse])
 async def get_products(
